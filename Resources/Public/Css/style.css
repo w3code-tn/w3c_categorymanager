@@ -147,3 +147,21 @@
     #f9ebb6 10px /* End position of the second stripe  */
   );
 }
+
+.w3c_categorymanager .category-tree .untranslated-title {
+  opacity: 0.65;
+  font-style: italic;
+}
+
+/* Not part of the text content, so the keyword filter ignores it */
+.w3c_categorymanager .category-tree .untranslated-title::after {
+  content: attr(data-label);
+  display: inline-block;
+  white-space: nowrap;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 0.7em;
+  font-style: normal;
+}

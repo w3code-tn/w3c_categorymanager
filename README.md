@@ -17,6 +17,8 @@ Elle offre une interface utilisateur simplifiée pour :
 - Interface en arbre avec gestion des nœuds (ouverture/fermeture).  
 - Boutons d’action (Activer/désactiver, édition, ajout de sous-catégorie, traduction, déplacement).  
 - Intégration avec le système natif de catégories TYPO3 (`sys_category`).  
+- Arbre des traductions fidèle à la hiérarchie de la langue par défaut : les parents non traduits restent visibles, grisés.  
+- Traduction des parents manquants en une seule action.  
 
 ### Installation
 Installer via Composer :  
@@ -31,6 +33,7 @@ composer require w3code/w3c-categorymanager
 - vous pouvez trier avec le titre ascendant ou le sorting ascendant 
 - vous pouvez filtrer en utilisant le champ filtrer
 - en cliquant sur le bouton déplacer (il n'apparait que quand on trie avec le sorting ascendant) vou spouvez déplacer une catégorie pour changer son sorting.
+- en cliquant sur le drapeau d'une catégorie dont un parent n'est pas traduit, vous choisissez de traduire aussi les parents ou uniquement cette catégorie. Les parents sont créés masqués, avec leur titre d'origine : il reste à les traduire puis à les activer. Cette option nécessite le droit de modifier le champ « masqué » des catégories.
 
 ### Auteur
 Développé par [W3code](https://www.w3code.tn/), agence TYPO3 à Tunis et à Québec.
@@ -54,6 +57,8 @@ It offers a simplified user interface to:
 - Tree view interface with expandable/collapsible nodes.  
 - Action buttons (edit, create subcategory, translation).  
 - Integration with TYPO3’s native category system (`sys_category`).
+- Translated trees follow the hierarchy of the default language: untranslated parents stay visible, greyed out.
+- Translate all missing parents in one action.
 - You can sort by title or by the sorting field
 - You can filter using the input field
 - If you click on the move button you can choose a target position to the category to sort it. (Only available on sort by sorting field)
@@ -68,6 +73,7 @@ composer require w3code/w3c-categorymanager
 - Open the **Category Manager** module in the TYPO3 backend.  
 - Navigate through the category tree.  
 - Use action buttons to edit, create or translate categories.  
+- When you click the flag of a category whose parents are not translated, choose whether to translate the parents too or only this category. Parents are created hidden, with their original title: translate them, then enable them. This option requires the right to edit the "hidden" field of categories.
 
 ### Roadmap
 - Improved UI/UX (drag & drop for categories).  

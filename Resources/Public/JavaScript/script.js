@@ -2,6 +2,8 @@ import $ from 'jquery';
 import AjaxRequest from "@typo3/core/ajax/ajax-request.js";
 import Icons from '@typo3/backend/icons.js';
 import Notification from "@typo3/backend/notification.js";
+import Modal from "@typo3/backend/modal.js";
+import Severity from "@typo3/backend/severity.js";
 
 const getIcon = (identifier, size = Icons.sizes.small) => {
   return Icons.getIcon(identifier, size);
@@ -35,6 +37,63 @@ $(function () {
   const $expandedDefaults = $wrapper.find('details[data-expanded="1"]');
 
   if (!$wrapper.length || !$buttons.length) return;
+
+  /**
+   * Ask what to do when translating a category whose parents are not translated
+   */
+  $wrapper.on('click', '.translate-category', function (event) {
+    const { uid, language, languageTitle, missingParents } = this.dataset;
+    if (!missingParents) return;
+
+    event.preventDefault();
+    const formUrl = this.href;
+    const labels = $wrapper.find('.category-tree').get(0).dataset;
+    const values = { '%1$s': languageTitle, '%2$s': missingParents };
+
+    Modal.advanced({
+      title: labels.labelTitle,
+      content: labels.labelMessage.replace(/%[12]\$s/g, placeholder => values[placeholder]),
+      severity: Severity.warning,
+      buttons: [
+        {
+          text: labels.labelCancel,
+          btnClass: 'btn-default',
+          name: 'cancel',
+          trigger: (e, modal) => modal.hideModal(),
+        },
+        {
+          text: labels.labelSingle,
+          btnClass: 'btn-default',
+          name: 'single',
+          trigger: (e, modal) => {
+            modal.hideModal();
+            window.location.href = formUrl;
+          },
+        },
+        {
+          text: labels.labelAll,
+          btnClass: 'btn-warning',
+          name: 'all',
+          active: true,
+          trigger: async (e, modal) => {
+            modal.hideModal();
+            try {
+              const response = await new AjaxRequest(TYPO3.settings.ajaxUrls['w3c_categorymanager_translate_parents'])
+                .post({ uid: uid, language: language });
+              const result = await response.resolve();
+              if (result.success) {
+                window.location.href = formUrl;
+              } else {
+                Notification.error(labels.labelError, result.message);
+              }
+            } catch (error) {
+              Notification.error(labels.labelError);
+            }
+          },
+        },
+      ],
+    });
+  });
 
   $buttons.each(function () {
     const $button = $(this);
@@ -184,7 +243,7 @@ $(function () {
       $li.addClass('cut-active');
 
       // Au-dessus de la premiere catégorie
-      if (!$li.is(':first-child')) {
+      if (!$li.is(':first-child') && !$li.siblings('li').first().is('.untranslated')) {
         getIcon('actions-arrow-right').then(iconMarkup => {
           $li.parent().prepend('<li class="move-arrow-li">'
             + '<a href="#" class="move-arrow" data-page="'+pid+'" data-target="0" data-category="'+uid+'" title="'+$('#w3c_categorymanager_move_message').val()+'">'
@@ -194,10 +253,16 @@ $(function () {
       }
 
       $li.siblings('li').each(function () {
-        const target = $(this).data('uid');
+        // An untranslated category follows its preceding sibling, so nothing can be placed in between
+        if ($(this).nextAll('li').not($li).first().is('.untranslated')) return;
+
+        // It has no sorting of its own in this language: use the translated category before it
+        const $target = $(this).is('.untranslated') ? $(this).prevAll('li').not('.untranslated').first() : $(this);
+        if ($target.is($li)) return;
+        const target = $target.data('uid') ?? 0;
 
         // en-dessous
-        if( $li.prev().data('uid') != target ){
+        if( $li.prev().data('uid') != target && !$li.prev().is(this) ){
           getIcon('actions-arrow-right').then(iconMarkup => {
             $(this).after('<li class="move-arrow-li"><a href="#" class="move-arrow" data-page="'
               + pid + '" data-target="'

@@ -34,6 +34,30 @@
             <trans-unit id="category.noneFound">
                 <source>No categories found</source>
             </trans-unit>
+            <trans-unit id="category.untranslated">
+                <source>not translated</source>
+            </trans-unit>
+            <trans-unit id="category.translateParents.title">
+                <source>Untranslated parents</source>
+            </trans-unit>
+            <trans-unit id="category.translateParents.message">
+                <source>These parent categories have no "%1$s" translation: %2$s. If you translate them too, they are created hidden, with their original title.</source>
+            </trans-unit>
+            <trans-unit id="category.translateParents.all">
+                <source>Translate parents too</source>
+            </trans-unit>
+            <trans-unit id="category.translateParents.single">
+                <source>Only this category</source>
+            </trans-unit>
+            <trans-unit id="category.translateParents.cancel">
+                <source>Cancel</source>
+            </trans-unit>
+            <trans-unit id="category.translateParents.error">
+                <source>The parents could not be translated</source>
+            </trans-unit>
+            <trans-unit id="category.translateParents.hiddenNotAllowed">
+                <source>You are not allowed to hide categories, so the parents cannot be created hidden.</source>
+            </trans-unit>
             <trans-unit id="language.switch">
                 <source>Switch language</source>
             </trans-unit>

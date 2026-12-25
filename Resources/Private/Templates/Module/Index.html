@@ -20,7 +20,13 @@
                 <f:if condition="{categories}">
                     <f:then>
                         <f:form.hidden id="w3c_categorymanager_move_message" value="{f:translate(key: 'category.move.target', extensionName: 'w3c_categorymanager')}" />
-                        <ul class="category-tree">
+                        <ul class="category-tree"
+                            data-label-title="{f:translate(key: 'category.translateParents.title', extensionName: 'w3c_categorymanager')}"
+                            data-label-message="{f:translate(key: 'category.translateParents.message', extensionName: 'w3c_categorymanager')}"
+                            data-label-all="{f:translate(key: 'category.translateParents.all', extensionName: 'w3c_categorymanager')}"
+                            data-label-single="{f:translate(key: 'category.translateParents.single', extensionName: 'w3c_categorymanager')}"
+                            data-label-cancel="{f:translate(key: 'category.translateParents.cancel', extensionName: 'w3c_categorymanager')}"
+                            data-label-error="{f:translate(key: 'category.translateParents.error', extensionName: 'w3c_categorymanager')}">
                             <f:for each="{categories}" as="category">
                                 <f:render partial="CategoryTree" section="categoryTree" arguments="{category:category, currentLanguage:currentLanguage, siteLanguages:siteLanguages, returnUrl:returnUrl, sorting:sorting}" />
                             </f:for>

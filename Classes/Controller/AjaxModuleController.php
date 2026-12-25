@@ -20,6 +20,7 @@ use TYPO3\CMS\Extbase\Persistence\Exception\UnknownObjectException;
 use TYPO3\CMS\Extbase\Persistence\Generic\PersistenceManager;
 use W3code\W3cCategoryManager\Domain\Model\Category;
 use W3code\W3cCategoryManager\Domain\Repository\CategoryRepository;
+use W3code\W3cCategoryManager\Service\CategoryService;
 use W3code\W3cCategoryManager\Utility\BackendUserUtility;
 use W3code\W3cCategoryManager\Utility\LocalizationUtility;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
@@ -37,10 +38,12 @@ class AjaxModuleController extends ActionController
     /**
      * @param CategoryRepository $categoryRepository
      * @param PersistenceManager $persistenceManager
+     * @param CategoryService $categoryService
      */
     public function __construct(
         protected CategoryRepository $categoryRepository,
-        protected PersistenceManager $persistenceManager
+        protected PersistenceManager $persistenceManager,
+        protected CategoryService $categoryService
     ) {}
 
     /**
@@ -132,6 +135,35 @@ class AjaxModuleController extends ActionController
         $response = $this->responseFactory->createResponse()
             ->withHeader('Content-Type', 'application/json; charset=utf-8');
         $response->getBody()->write(json_encode($result, JSON_THROW_ON_ERROR));
+
+        return $response;
+    }
+
+    /**
+     * Create the missing translations of all parents of a category.
+     *
+     * @throws \JsonException
+     */
+    public function translateParentsAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $uid = (int)($request->getParsedBody()['uid'] ?? 0);
+        $language = (int)($request->getParsedBody()['language'] ?? 0);
+
+        if ($uid <= 0 || $language <= 0) {
+            $errors = ['Invalid parameters.'];
+        } elseif (!BackendUserUtility::getBackendUser()->check('non_exclude_fields', 'sys_category:hidden')) {
+            // Without this right the parents would be published with the title of the default language
+            $errors = [LocalizationUtility::translate('category.translateParents.hiddenNotAllowed')];
+        } else {
+            $errors = $this->categoryService->translateMissingParents($uid, $language);
+        }
+
+        $response = $this->responseFactory->createResponse()
+            ->withHeader('Content-Type', 'application/json; charset=utf-8');
+        $response->getBody()->write(json_encode([
+            'success' => $errors === [],
+            'message' => implode("\n", $errors),
+        ], JSON_THROW_ON_ERROR));
 
         return $response;
     }

@@ -100,7 +100,8 @@ class ModuleController extends ActionController
         $categories = $this->categoryService->getCategories(
             $this->pid,
             $this->currentLanguage,
-            $this->sorting
+            $this->sorting,
+            array_map(static fn($language): int => $language->getLanguageId(), array_values($this->siteLanguages))
         );
 
         $moduleTemplate->assignMultiple([
