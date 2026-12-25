@@ -21,7 +21,6 @@ use TYPO3\CMS\Extbase\Utility\LocalizationUtility as BaseLocalizationUtility;
  */
 class LocalizationUtility
 {
-
     /**
      * @param string $key
      * @return string

@@ -1,12 +1,12 @@
 .w3c_categorymanager .wrapper{
-    padding: 0 2em;
-    font-size: 1.4em;
-    margin-right: 15rem;
+    padding: 0 1rem;
+    font-size: 1.15em;
 }
 
 .w3c_categorymanager .category-tree {
     --spacing: 2rem;
     --radius: 10px;
+    padding-left: 0;
 }
 
 .w3c_categorymanager .category-tree li {
@@ -48,7 +48,18 @@
 .w3c_categorymanager .category-tree .line {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: var(--spacing);
+}
+
+.w3c_categorymanager .category-tree .line > span:not(.buttons) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.w3c_categorymanager .category-tree .line > .toggle-category,
+.w3c_categorymanager .category-tree .line > span.buttons {
+    flex-shrink: 0;
 }
 
 .w3c_categorymanager .category-tree .line:hover {
@@ -108,6 +119,8 @@
 
 .w3c_categorymanager .category-header {
   display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
   justify-content: space-between; /* espace entre h1 et input */
   align-items: center;            /* alignement vertical */
   padding-bottom: 1rem;
