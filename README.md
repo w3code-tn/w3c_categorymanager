@@ -26,6 +26,15 @@ Installer via Composer :
 composer require w3code/w3c-categorymanager
 ```
 
+### Droits des utilisateurs
+Pour un utilisateur non administrateur, le groupe backend doit autoriser :
+- le module **Gestionnaire de catégories** ;
+- la modification de la table `sys_category`, ainsi que le contenu de la page qui contient les catégories ;
+- le champ « masqué » (`hidden`) pour activer / désactiver et pour traduire les parents manquants ;
+- les champs « langue » (`sys_language_uid`) et « traduction de » (`l10n_parent`), et les langues concernées, pour traduire.
+
+Les boutons correspondant aux droits manquants ne sont pas affichés.
+
 ### Utilisation
 - Accéder au module **Category Manager** dans le backend TYPO3.  
 - Naviguer dans l’arborescence.  
@@ -69,6 +78,15 @@ Install via Composer:
 composer require w3code/w3c-categorymanager
 ```
 
+### User permissions
+For non-admin users, the backend group has to allow:
+- the **Category Manager** module;
+- modifying the `sys_category` table, and the content of the page holding the categories;
+- the `hidden` field, to toggle categories and to translate missing parents;
+- the `sys_language_uid` and `l10n_parent` fields, and the languages concerned, to translate.
+
+Buttons for missing permissions are not shown.
+
 ### Usage
 - Open the **Category Manager** module in the TYPO3 backend.  
 - Navigate through the category tree.  
@@ -78,7 +96,6 @@ composer require w3code/w3c-categorymanager
 ### Roadmap
 - Improved UI/UX (drag & drop for categories).  
 - Filters and search in the tree view.  
-- Extended support for roles and permissions.  
 
 ### Author
 Developed by [W3code](https://www.w3code.tn/en/), a TYPO3 agency in Tunis and Quebec City.

@@ -34,6 +34,12 @@
             <trans-unit id="category.noneFound">
                 <source>No categories found</source>
             </trans-unit>
+            <trans-unit id="category.hide.notAllowed">
+                <source>You are not allowed to change the visibility of this category.</source>
+            </trans-unit>
+            <trans-unit id="category.move.error">
+                <source>The category could not be moved</source>
+            </trans-unit>
             <trans-unit id="category.untranslated">
                 <source>not translated</source>
             </trans-unit>

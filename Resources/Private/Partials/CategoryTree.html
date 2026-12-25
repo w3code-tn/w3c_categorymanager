@@ -11,17 +11,17 @@
                 <f:then>
                     <details data-expanded="{category.expanded}" data-uid="{f:if(condition: '{currentLanguage} == 0', then: '{category.uid}', else: '{category.localizedUid}')}" {f:if(condition: category.expanded, then: 'open')}>
                         <summary>
-                            <f:render section="UlBlock" arguments="{category:category, currentLanguage:currentLanguage, siteLanguages:siteLanguages, returnUrl:returnUrl, sorting:sorting}" />
+                            <f:render section="UlBlock" arguments="{category:category, currentLanguage:currentLanguage, siteLanguages:siteLanguages, returnUrl:returnUrl, sorting:sorting, permissions:permissions}" />
                         </summary>
                         <ul>
                             <f:for each="{category.children}" as="child">
-                                <f:render section="categoryTree" arguments="{category:child, currentLanguage:currentLanguage, siteLanguages:siteLanguages, returnUrl:returnUrl, sorting:sorting}" />
+                                <f:render section="categoryTree" arguments="{category:child, currentLanguage:currentLanguage, siteLanguages:siteLanguages, returnUrl:returnUrl, sorting:sorting, permissions:permissions}" />
                             </f:for>
                         </ul>
                     </details>
                 </f:then>
                 <f:else>
-                    <f:render section="UlBlock" arguments="{category:category, currentLanguage:currentLanguage, siteLanguages:siteLanguages, returnUrl:returnUrl, sorting:sorting}" />
+                    <f:render section="UlBlock" arguments="{category:category, currentLanguage:currentLanguage, siteLanguages:siteLanguages, returnUrl:returnUrl, sorting:sorting, permissions:permissions}" />
                 </f:else>
             </f:if>
         </li>
@@ -33,29 +33,31 @@
         <f:if condition="{category.translated}">
             <f:then>
                 <div class="line">
-                    <button class="toggle-category" data-uid="{categoryUid}" data-state="{category.hidden}">
+                    <button class="toggle-category" data-uid="{categoryUid}" data-state="{category.hidden}" {f:if(condition: permissions.hide, else: 'disabled')}>
                         <!-- Icon injected via JavaScript -->
                     </button>
                     <span>{category.title}</span>
                     <span class="buttons">
-                        <f:if condition="{currentLanguage} == 0 && {f:count(siteLanguages) > 0}">
+                        <f:if condition="{currentLanguage} == 0 && {permissions.translate}">
                              <f:for each="{siteLanguages}" as="language">
                                  <f:if condition="!{w3c:checkIfCategoryTranslated(category:category, language:language)}">
                                      <f:render section="TranslateButton" arguments="{category:category, language:language, returnUrl:returnUrl}" />
                                  </f:if>
                              </f:for>
                         </f:if>
-                        <a href="{be:uri.editRecord(table:'sys_category', uid:categoryUid, returnUrl:returnUrl)}"
-                           title="{f:translate(key:'category.edit', extensionName:'w3c_categorymanager')}" role="button" class="btn btn-sm btn-default">
-                            <core:icon identifier="actions-document-open" size="small"/>
-                        </a>
-                        <f:if condition="{currentLanguage} == 0">
+                        <f:if condition="{permissions.edit}">
+                            <a href="{be:uri.editRecord(table:'sys_category', uid:categoryUid, returnUrl:returnUrl)}"
+                               title="{f:translate(key:'category.edit', extensionName:'w3c_categorymanager')}" role="button" class="btn btn-sm btn-default">
+                                <core:icon identifier="actions-document-open" size="small"/>
+                            </a>
+                        </f:if>
+                        <f:if condition="{currentLanguage} == 0 && {permissions.edit}">
                             <a href="{be:uri.newRecord(table:'sys_category', pid:category.pid, returnUrl:returnUrl, defaultValues:'{sys_category: {parent:category.uid}}')}"
                                title="{f:translate(key:'category.newChild', extensionName:'w3c_categorymanager')}" role="button" class="btn btn-sm btn-default">
                                 <core:icon identifier="actions-document-new" size="small"/>
                             </a>
                         </f:if>
-                        <f:if condition="{sorting} == 'sorting'">
+                        <f:if condition="{sorting} == 'sorting' && {permissions.edit}">
                             <a href="#" class="btn btn-sm btn-default move-category" data-uid="{categoryUid}" title="{f:translate(key:'category.move', extensionName:'w3c_categorymanager')}">
                                 <core:icon identifier="actions-file-move" size="small"/>
                             </a>
@@ -68,7 +70,7 @@
                     <span class="untranslated-title" data-label="{f:translate(key:'category.untranslated', extensionName:'w3c_categorymanager')}">{category.title}</span>
                     <span class="buttons">
                         <f:for each="{siteLanguages}" as="language">
-                            <f:if condition="{language.languageId} == {currentLanguage}">
+                            <f:if condition="{language.languageId} == {currentLanguage} && {permissions.translate}">
                                 <f:render section="TranslateButton" arguments="{category:category, language:language, returnUrl:returnUrl}" />
                             </f:if>
                         </f:for>

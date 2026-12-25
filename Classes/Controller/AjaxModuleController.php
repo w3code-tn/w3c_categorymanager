@@ -14,17 +14,14 @@ namespace W3code\W3cCategoryManager\Controller;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\Attribute\AsController;
-use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
-use TYPO3\CMS\Extbase\Persistence\Exception\IllegalObjectTypeException;
-use TYPO3\CMS\Extbase\Persistence\Exception\UnknownObjectException;
-use TYPO3\CMS\Extbase\Persistence\Generic\PersistenceManager;
-use W3code\W3cCategoryManager\Domain\Model\Category;
-use W3code\W3cCategoryManager\Domain\Repository\CategoryRepository;
-use W3code\W3cCategoryManager\Service\CategoryService;
-use W3code\W3cCategoryManager\Utility\BackendUserUtility;
-use W3code\W3cCategoryManager\Utility\LocalizationUtility;
+use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
+use W3code\W3cCategoryManager\Service\CategoryService;
+use W3code\W3cCategoryManager\Service\PermissionService;
+use W3code\W3cCategoryManager\Utility\BackendUserUtility;
+use W3code\W3cCategoryManager\Utility\LocalizationUtility;
 
 /**
  * Class AjaxModuleController
@@ -35,60 +32,38 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 #[AsController]
 class AjaxModuleController extends ActionController
 {
-    /**
-     * @param CategoryRepository $categoryRepository
-     * @param PersistenceManager $persistenceManager
-     * @param CategoryService $categoryService
-     */
     public function __construct(
-        protected CategoryRepository $categoryRepository,
-        protected PersistenceManager $persistenceManager,
-        protected CategoryService $categoryService
+        protected CategoryService $categoryService,
+        protected PermissionService $permissionService
     ) {}
 
     /**
      * @param ServerRequestInterface $request
      * @return ResponseInterface
      * @throws \JsonException
-     * @throws IllegalObjectTypeException
-     * @throws UnknownObjectException
      */
     public function toggleHideAction(ServerRequestInterface $request): ResponseInterface
     {
+        $uid = (int)($request->getParsedBody()['uid'] ?? 0);
+        $hidden = (int)(bool)($request->getParsedBody()['hidden'] ?? false);
 
-        $uid = (int)($request->getParsedBody()['uid'] ?? $request->getQueryParams()['uid'] ?? null);
-        $hidden = (int)($request->getParsedBody()['hidden'] ?? $request->getQueryParams()['hidden'] ?? null);
-
-        if ($uid > 0) {
-            /** @var Category $category */
-            $category = $this->categoryRepository->findBy([
-                'uid' => $uid,
-                'hidden' => !$hidden,
-            ])->getFirst();
-
-            $category->setHidden((bool)$hidden);
-
-            $this->categoryRepository->update($category);
-            $this->persistenceManager->persistAll();
-
-            $result = [
-                'success' => true,
-                'message' => LocalizationUtility::translate('category.success'),
-                'uid' => $uid,
-                'hidden' => $hidden,
-            ];
-        } else {
-            $result = [
-                'success' => false,
-            ];
+        // The DataHandler silently ignores fields the user has no access to
+        if ($uid <= 0 || !$this->permissionService->mayHide($uid)) {
+            return $this->createResult([LocalizationUtility::translate('category.hide.notAllowed')]);
         }
 
-        $response = $this->responseFactory->createResponse()
-            ->withHeader('Content-Type', 'application/json; charset=utf-8');
-        $response->getBody()->write(json_encode($result, JSON_THROW_ON_ERROR));
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
+        $dataHandler->start(['sys_category' => [$uid => ['hidden' => $hidden]]], []);
+        $dataHandler->process_datamap();
 
-        return $response;
+        // Errors may only concern translations the user has no access to, so rely on the stored value
+        $isStored = (int)(BackendUtility::getRecord('sys_category', $uid, 'hidden')['hidden'] ?? -1) === $hidden;
 
+        return $this->createResult($isStored ? [] : ($dataHandler->errorLog ?: [LocalizationUtility::translate('category.hide.notAllowed')]), [
+            'message' => LocalizationUtility::translate('category.success'),
+            'uid' => $uid,
+            'hidden' => $hidden,
+        ]);
     }
 
     /**
@@ -151,52 +126,50 @@ class AjaxModuleController extends ActionController
 
         if ($uid <= 0 || $language <= 0) {
             $errors = ['Invalid parameters.'];
-        } elseif (!BackendUserUtility::getBackendUser()->check('non_exclude_fields', 'sys_category:hidden')) {
+        } elseif (!$this->permissionService->mayEditField('hidden')) {
             // Without this right the parents would be published with the title of the default language
             $errors = [LocalizationUtility::translate('category.translateParents.hiddenNotAllowed')];
         } else {
             $errors = $this->categoryService->translateMissingParents($uid, $language);
         }
 
-        $response = $this->responseFactory->createResponse()
-            ->withHeader('Content-Type', 'application/json; charset=utf-8');
-        $response->getBody()->write(json_encode([
-            'success' => $errors === [],
-            'message' => implode("\n", $errors),
-        ], JSON_THROW_ON_ERROR));
-
-        return $response;
+        return $this->createResult($errors);
     }
 
+    /**
+     * @throws \JsonException
+     */
     public function moveAction(ServerRequestInterface $request): ResponseInterface
     {
-        $cutUid = (int)$request->getParsedBody()['cutUid'];
-        $targetUid = (int)$request->getParsedBody()['targetUid'];
-        $pid = (int)$request->getParsedBody()['pid'];
+        $cutUid = (int)($request->getParsedBody()['cutUid'] ?? 0);
+        $targetUid = (int)($request->getParsedBody()['targetUid'] ?? 0);
+        $pid = (int)($request->getParsedBody()['pid'] ?? 0);
 
-        if ($cutUid > 0 && $targetUid >= 0) {
-
-            $cmd = [];
-            $cmd['sys_category'][$cutUid]['move'] = - $targetUid;
-            if($targetUid === 0){
-                $cmd['sys_category'][$cutUid]['move'] = $pid;
-            }
-
-            $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
-            $dataHandler->start([], $cmd);
-            $dataHandler->process_cmdmap();
-
-            $result = [
-                'success' => true,
-                'uid' => $cutUid,
-                'target' => $targetUid,
-                'pid' => $pid
-            ];
-        } else {
-            $result = [
-                'success' => false,
-            ];
+        if ($cutUid <= 0 || $targetUid < 0) {
+            return $this->createResult(['Invalid parameters.']);
         }
+
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
+        $dataHandler->start([], ['sys_category' => [$cutUid => ['move' => $targetUid === 0 ? $pid : -$targetUid]]]);
+        $dataHandler->process_cmdmap();
+
+        return $this->createResult($dataHandler->errorLog, [
+            'uid' => $cutUid,
+            'target' => $targetUid,
+            'pid' => $pid,
+        ]);
+    }
+
+    /**
+     * @param string[] $errors
+     * @param array<string, mixed> $data returned on success
+     * @throws \JsonException
+     */
+    private function createResult(array $errors, array $data = []): ResponseInterface
+    {
+        $result = $errors === []
+            ? ['success' => true] + $data
+            : ['success' => false, 'message' => implode("\n", array_unique($errors))];
 
         $response = $this->responseFactory->createResponse()
             ->withHeader('Content-Type', 'application/json; charset=utf-8');
@@ -204,5 +177,4 @@ class AjaxModuleController extends ActionController
 
         return $response;
     }
-
 }
