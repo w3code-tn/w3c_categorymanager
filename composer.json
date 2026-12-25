@@ -2,6 +2,7 @@
     "name": "w3code/w3c-categorymanager",
     "type": "typo3-cms-extension",
     "description": "Manage system categories easily with a category tree",
+    "homepage": "https://www.w3code.tn/",
     "keywords": [
         "TYPO3",
         "extension",
