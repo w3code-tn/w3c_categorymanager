@@ -26,6 +26,13 @@ Installer via Composer :
 composer require w3code/w3c-categorymanager
 ```
 
+| TYPO3 | Version de l'extension |
+|---|---|
+| 14 | 14.4 |
+| 12.4, 13.4 | 13.4.4 |
+
+Les versions 13.4 à 13.4.3 et 14.3.0 contiennent une faille de sécurité : mettez-les à jour ([GHSA-6cpm-3p9f-qqxx](https://github.com/w3code-tn/w3c_categorymanager/security/advisories/GHSA-6cpm-3p9f-qqxx)).
+
 ### Droits des utilisateurs
 Pour un utilisateur non administrateur, le groupe backend doit autoriser :
 - le module **Gestionnaire de catégories** ;
@@ -88,6 +95,13 @@ Install via Composer:
 ```bash
 composer require w3code/w3c-categorymanager
 ```
+
+| TYPO3 | Extension version |
+|---|---|
+| 14 | 14.4 |
+| 12.4, 13.4 | 13.4.4 |
+
+Versions 13.4 to 13.4.3 and 14.3.0 have a security issue: please update them ([GHSA-6cpm-3p9f-qqxx](https://github.com/w3code-tn/w3c_categorymanager/security/advisories/GHSA-6cpm-3p9f-qqxx)).
 
 ### User permissions
 For non-admin users, the backend group has to allow:

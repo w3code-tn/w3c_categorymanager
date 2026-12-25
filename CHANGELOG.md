@@ -29,7 +29,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 - **Expanded state** of the nodes is now restored in translated trees, and no longer lost when several nodes are toggled quickly. Filtering categories does not change it anymore.
-- **Permissions** Toggling the visibility bypassed all permission checks. It now uses the DataHandler, which also records the change in the history.
+- **Permissions** Toggling the visibility bypassed all permission checks. It now uses the DataHandler, which also records the change in the history. See [GHSA-6cpm-3p9f-qqxx](https://github.com/w3code-tn/w3c_categorymanager/security/advisories/GHSA-6cpm-3p9f-qqxx).
 - **Move errors** A refused move is now reported instead of being silently ignored.
 - **ViewHelper namespace** `ext_locaconf.php` was never loaded because of its name. It is now `ext_localconf.php` and registers the `w3c` namespace.
 - **AJAX routes** are only available to users with access to the module, and only by POST.
@@ -38,6 +38,14 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 - **TYPO3 14 compatibility** version compatible with TYPO3 14
+
+## [13.4.4] - 2026-12-25
+
+Security release for TYPO3 12.4 and 13.4.
+
+### Security
+- **Permissions** Toggling the visibility of a category now checks the permissions of the backend user. See [GHSA-6cpm-3p9f-qqxx](https://github.com/w3code-tn/w3c_categorymanager/security/advisories/GHSA-6cpm-3p9f-qqxx).
+- **AJAX routes** are only available to users with access to the module, and only by POST.
 
 ## [13.4.3] - 2025-09-01
 
