@@ -14,6 +14,7 @@ use TYPO3\CMS\Backend\Routing\Exception\RouteNotFoundException;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Backend\Template\Components\ButtonBar;
 use TYPO3\CMS\Backend\Template\Components\Buttons\DropDown\DropDownItemInterface;
+use TYPO3\CMS\Backend\Template\Components\ComponentFactory;
 use TYPO3\CMS\Backend\Template\ModuleTemplate;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Exception\SiteNotFoundException;
@@ -31,8 +32,6 @@ use W3code\W3cCategoryManager\Service\PermissionService;
 use W3code\W3cCategoryManager\Utility\BackendUserUtility;
 use W3code\W3cCategoryManager\Utility\LocalizationUtility;
 use W3code\W3cCategoryManager\Utility\SortingUtility;
-use TYPO3\CMS\Backend\Template\Components\ComponentFactory;
-use TYPO3\CMS\Core\Utility\DebugUtility;
 
 #[AsController]
 class ModuleController extends ActionController
@@ -96,7 +95,7 @@ class ModuleController extends ActionController
     {
         $moduleTemplate = $this->moduleTemplateFactory->create($this->request);
         $moduleTemplate->setTitle(LocalizationUtility::translate('module.title'));
-        
+
         // 1. CORRECTION : Réactivation de l'appel pour configurer le DocHeader
         $this->configureDocHeader($moduleTemplate);
 
