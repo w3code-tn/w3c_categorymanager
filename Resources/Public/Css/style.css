@@ -86,33 +86,52 @@
   outline: 1px dotted #000;
 }
 
-.w3c_categorymanager .category-tree li::after,
-.w3c_categorymanager .category-tree summary::before {
+/* Category without subcategories */
+.w3c_categorymanager .category-tree li:not(:has(> details))::after {
   content: '';
   display: block;
   position: absolute;
+  top: calc(var(--spacing) / 2 - 4px);
+  left: calc(var(--spacing) - 5px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #bbb;
+}
+
+/* Chevron of nodes with subcategories, like in the page tree */
+.w3c_categorymanager .category-tree summary::before,
+.w3c_categorymanager .category-tree summary::after {
+  content: '';
+  display: block;
+  position: absolute;
+  z-index: 1;
   top: calc(var(--spacing) / 2 - var(--radius));
   left: calc(var(--spacing) - var(--radius) - 1px);
   width: calc(2 * var(--radius));
   height: calc(2 * var(--radius));
-  border-radius: 50%;
-  background: #ddd;
-}
-
-.w3c_categorymanager .category-tree li.move-arrow-li::after {
-  content: none;
 }
 
 .w3c_categorymanager .category-tree summary::before {
-  z-index: 1;
-  background: #696 url('../Icons/expand-collapse.svg') 0 0;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  background: var(--module-bg, #fff);
 }
 
-.w3c_categorymanager .category-tree details[open] > summary::before {
-  background-position: calc(-2 * var(--radius)) 0;
+.w3c_categorymanager .category-tree summary:hover::before {
+  border-color: currentColor;
 }
 
-.w3c_categorymanager button {
+.w3c_categorymanager .category-tree summary::after {
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9.586 8 6.05 11.536l.707.707L11 8 6.757 3.757l-.707.707z'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+
+.w3c_categorymanager .category-tree details[open] > summary::after {
+  transform: rotate(90deg);
+}
+
+.w3c_categorymanager .toggle-category {
     border:none;
     background: transparent;
 }
@@ -127,38 +146,11 @@
 }
 
 .w3c_categorymanager .category-header h1 {
-  margin: 0; /* éviter que le margin du h1 pousse la ligne */
+  margin: 0 auto 0 0; /* titre à gauche, boutons et filtre à droite */
 }
 
 .w3c_categorymanager .category-header input {
   max-width: 250px; /* ajuste selon ton design */
-}
-
-.w3c_categorymanager .category-tree li.cut-active .line{
-  background-image: repeating-linear-gradient(
-    45deg, /* Direction of the gradient, 'to right' for vertical stripes */
-    #F5F5F5, /* Color of the first stripe */
-    #F5F5F5 4px, /* End position of the first stripe */
-    #f9ebb6 4px, /* Start position of the second stripe */
-    #f9ebb6 10px /* End position of the second stripe  */
-  );
-}
-
-.w3c_categorymanager .category-tree li .move-arrow {
-  background-color: #fffae6;
-  display: block;
-  margin: 0.5rem 0;
-  padding: 0 0.5rem;
-}
-
-.w3c_categorymanager .category-tree li .move-arrow:hover{
-  background-image: repeating-linear-gradient(
-    45deg, /* Direction of the gradient, 'to right' for vertical stripes */
-    #F5F5F5, /* Color of the first stripe */
-    #F5F5F5 4px, /* End position of the first stripe */
-    #f9ebb6 4px, /* Start position of the second stripe */
-    #f9ebb6 10px /* End position of the second stripe  */
-  );
 }
 
 .w3c_categorymanager .category-tree .untranslated-title {
@@ -182,4 +174,37 @@
 .w3c_categorymanager .toggle-category:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.w3c_categorymanager .category-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.w3c_categorymanager .category-tools select {
+  width: auto;
+}
+
+/* Drag and drop */
+.w3c_categorymanager .category-tree .line[draggable="true"] {
+  cursor: grab;
+}
+
+.w3c_categorymanager .category-tree .line.is-dragged {
+  opacity: 0.4;
+}
+
+.w3c_categorymanager .category-tree .line.drop-before {
+  box-shadow: 0 -3px 0 0 #ff8700;
+}
+
+.w3c_categorymanager .category-tree .line.drop-after {
+  box-shadow: 0 3px 0 0 #ff8700;
+}
+
+.w3c_categorymanager .category-tree .line.drop-inside {
+  outline: 2px solid #ff8700;
+  background-color: rgba(255, 135, 0, 0.12);
 }

@@ -19,12 +19,6 @@
             <trans-unit id="category.newChild">
                 <source>New subcategory</source>
             </trans-unit>
-            <trans-unit id="category.move">
-                <source>Move category</source>
-            </trans-unit>
-            <trans-unit id="category.move.target">
-                <source>Move category here</source>
-            </trans-unit>
             <trans-unit id="category.translate_to">
                 <source>Translate to</source>
             </trans-unit>
@@ -39,6 +33,9 @@
             </trans-unit>
             <trans-unit id="category.move.error">
                 <source>The category could not be moved</source>
+            </trans-unit>
+            <trans-unit id="category.toggle">
+                <source>Show / hide category</source>
             </trans-unit>
             <trans-unit id="category.untranslated">
                 <source>not translated</source>
@@ -63,6 +60,24 @@
             </trans-unit>
             <trans-unit id="category.translateParents.hiddenNotAllowed">
                 <source>You are not allowed to hide categories, so the parents cannot be created hidden.</source>
+            </trans-unit>
+            <trans-unit id="tree.expandAll">
+                <source>Expand all</source>
+            </trans-unit>
+            <trans-unit id="tree.collapseAll">
+                <source>Collapse all</source>
+            </trans-unit>
+            <trans-unit id="category.move.invalidParent">
+                <source>A category cannot be moved to this place.</source>
+            </trans-unit>
+            <trans-unit id="filter.untranslated.label">
+                <source>Filter by translation</source>
+            </trans-unit>
+            <trans-unit id="filter.untranslated.all">
+                <source>All categories</source>
+            </trans-unit>
+            <trans-unit id="filter.untranslated">
+                <source>Not translated: %1$s</source>
             </trans-unit>
             <trans-unit id="language.switch">
                 <source>Switch language</source>

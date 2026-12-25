@@ -23,16 +23,25 @@
         "GPL-3.0-or-later"
     ],
     "require": {
-        "php": ">= 8.1 < 8.4",
-        "typo3/cms-core": "^14.3"
+        "php": ">= 8.1 < 8.5",
+        "typo3/cms-backend": "^14.3",
+        "typo3/cms-core": "^14.3",
+        "typo3/cms-extbase": "^14.3",
+        "typo3/cms-fluid": "^14.3"
     },
     "require-dev": {
         "typo3/coding-standards": "^0.8.0",
-        "friendsofphp/php-cs-fixer": "^3.86.0"
+        "friendsofphp/php-cs-fixer": "^3.86.0",
+        "typo3/testing-framework": "^9.2"
     },
     "autoload": {
         "psr-4": {
             "W3code\\W3cCategoryManager\\": "Classes/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "W3code\\W3cCategoryManager\\Tests\\": "Tests/"
         }
     },
     "replace": {
@@ -48,17 +57,22 @@
         "sort-packages": true
     },
     "scripts": {
-        "post-install-cmd":  [
+        "post-install-cmd": [
             "chmod +x .githooks/pre-commit",
             "git init",
             "git config --local core.hooksPath .githooks/"
         ],
         "php:cs": "php-cs-fixer fix --config=Build/php-cs-fixer.php -v --dry-run --using-cache no --diff",
-        "php:fix": "php-cs-fixer fix --config=Build/php-cs-fixer.php"
+        "php:fix": "php-cs-fixer fix --config=Build/php-cs-fixer.php",
+        "test": "phpunit -c Build/phpunit/FunctionalTests.xml"
     },
     "extra": {
         "typo3/cms": {
             "extension-key": "w3c_categorymanager",
+            "version": "14.4.0",
+            "Package": {
+                "providesPackages": {}
+            },
             "web-dir": ".Build/Web"
         }
     }

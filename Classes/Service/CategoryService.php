@@ -46,7 +46,7 @@ class CategoryService
 
         if ($currentLanguage <= 0) {
             $this->addMissingParents($rows, $languageIds);
-            return $this->buildRecursiveCategoriesTree($rows, $currentLanguage);
+            return $this->buildRecursiveCategoriesTree($rows);
         }
 
         $defaultRows = $this->findCategories($pid, 0, $sorting);
@@ -96,11 +96,65 @@ class CategoryService
     }
 
     /**
+     * A category can be moved below any default language category of the same page, except itself and its descendants.
+     *
+     * @param int $parent 0 for the top level
+     */
+    public function isValidParent(int $uid, int $parent): bool
+    {
+        $category = BackendUtility::getRecord('sys_category', $uid, 'pid,sys_language_uid');
+        if ($category === null || (int)$category['sys_language_uid'] > 0) {
+            return false;
+        }
+
+        $visited = [];
+        for ($current = $parent; $current > 0; $current = (int)$record['parent']) {
+            $record = BackendUtility::getRecord('sys_category', $current, 'pid,sys_language_uid,parent');
+            if ($current === $uid || isset($visited[$current]) || $record === null) {
+                return false;
+            }
+            if ($current === $parent && ($record['pid'] !== $category['pid'] || (int)$record['sys_language_uid'] > 0)) {
+                return false;
+            }
+            $visited[$current] = true;
+        }
+
+        return true;
+    }
+
+    /**
+     * @param int $target uid of the category to place it after, 0 for the first position of the page
+     * @param int|null $parent uid of the new parent, null to keep the current one
+     * @return string[] errors reported by the DataHandler
+     */
+    public function move(int $uid, int $target, int $pid, ?int $parent = null): array
+    {
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
+        $dataHandler->start([], ['sys_category' => [$uid => ['move' => $target === 0 ? $pid : -$target]]]);
+        $dataHandler->process_cmdmap();
+        if ($parent === null || $dataHandler->errorLog !== []) {
+            return $dataHandler->errorLog;
+        }
+
+        // Like the DataHandler does when localizing: point to the translated parent, if there is one
+        $parentTranslations = $parent > 0 ? $this->categoryRepository->findTranslationUids($parent) : [];
+        $data = [$uid => ['parent' => $parent]];
+        foreach ($this->categoryRepository->findTranslationUids($uid) as $language => $translationUid) {
+            $data[$translationUid] = ['parent' => $parentTranslations[$language] ?? $parent];
+        }
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
+        $dataHandler->start(['sys_category' => $data], []);
+        $dataHandler->process_datamap();
+
+        return $dataHandler->errorLog;
+    }
+
+    /**
      * @return Category[]
      */
     private function findCategories(int $pid, int $language, array $sorting): array
     {
-        return $this->categoryRepository->findBy(
+        $categories = $this->categoryRepository->findBy(
             // criteria
             [
                 'pid' => $pid,
@@ -111,6 +165,13 @@ class CategoryService
                 $sorting['sortingBy'] => $sorting['direction'],
             ]
         )->toArray();
+
+        $parentUids = $this->categoryRepository->findParentUidsByPid($pid);
+        foreach ($categories as $category) {
+            $category->setParentUid($parentUids[$category->getLocalizedUid()] ?? 0);
+        }
+
+        return $categories;
     }
 
     /**
@@ -128,7 +189,7 @@ class CategoryService
         foreach ($categories as $category) {
             $missing = [];
             $visited = [$category->getUid() => true];
-            $parent = $byUid[$category->getParent()?->getUid()] ?? null;
+            $parent = $byUid[$category->getParentUid()] ?? null;
             while ($parent !== null && !isset($visited[$parent->getUid()])) {
                 $visited[$parent->getUid()] = true;
                 foreach ($languageIds as $languageId) {
@@ -137,9 +198,13 @@ class CategoryService
                             . (isset($missing[$languageId]) ? ' › ' . $missing[$languageId] : '');
                     }
                 }
-                $parent = $byUid[$parent->getParent()?->getUid()] ?? null;
+                $parent = $byUid[$parent->getParentUid()] ?? null;
             }
             $category->setMissingParents($missing);
+            $category->setUntranslatedLanguages(array_values(array_filter(
+                $languageIds,
+                static fn(int $languageId): bool => $languageId > 0 && !isset($translated[$languageId][$category->getUid()])
+            )));
         }
     }
 
@@ -160,7 +225,7 @@ class CategoryService
         foreach ($defaultCategories as $category) {
             $category->setTranslated(false);
             $nodes[$category->getUid()] = $category;
-            $parents[$category->getUid()] = (int)$category->getParent()?->getUid();
+            $parents[$category->getUid()] = $category->getParentUid();
         }
         $keep = [];
         $ranks = [];
@@ -169,7 +234,7 @@ class CategoryService
             // Extbase exposes the uid of the default language record, or the own uid without translation parent
             $uid = $translation->getUid();
             $nodes[$uid] = $translation;
-            $parents[$uid] ??= (int)$translation->getParent()?->getUid();
+            $parents[$uid] ??= $translation->getParentUid();
             for ($current = $uid; $current > 0 && !isset($keep[$current]); $current = $parents[$current] ?? 0) {
                 $keep[$current] = true;
             }
@@ -226,49 +291,22 @@ class CategoryService
     }
 
     /**
-     * @param array $categories
-     * @param int $language
-     * @return array
+     * @param Category[] $categories
+     * @return Category[]
      */
-    private function buildRecursiveCategoriesTree(array $categories, int $language): array
+    private function buildRecursiveCategoriesTree(array $categories): array
     {
-        $backendUser = BackendUserUtility::getBackendUser();
-        $expandedNodes = $backendUser->uc['w3c_categorymanager']['expandedNodes'] ?? [];
+        $expandedNodes = BackendUserUtility::getBackendUser()->uc['w3c_categorymanager']['expandedNodes'] ?? [];
 
-        $tree = [];
+        $childrenByParent = [];
         foreach ($categories as $category) {
-            $parent = $category->getParent()?->getUid();
-
-            if (empty($parent)) {
-                $tree[] = $this->buildTreeNode($categories, $category, $expandedNodes, $language);
-            }
+            $category->setExpanded(in_array($category->getUid(), $expandedNodes, true));
+            $childrenByParent[$category->getParentUid()][] = $category;
+        }
+        foreach ($categories as $category) {
+            $category->setChildren($childrenByParent[$category->getUid()] ?? []);
         }
 
-        return $tree;
-    }
-
-    /**
-     * @param array $categories
-     * @param Category $category
-     * @param array $expandedNodes
-     * @param int $language
-     * @return Category
-     */
-    private function buildTreeNode(array $categories, Category $category, array $expandedNodes, int $language): Category
-    {
-        $category->setExpanded(in_array($category->getUid(), $expandedNodes, true));
-
-        $children = [];
-        foreach ($categories as $child) {
-            $parent = $child->getParent()?->getUid();
-
-            if ($parent === $category->getUid()) {
-                $children[] = $this->buildTreeNode($categories, $child, $expandedNodes, $language);
-            }
-        }
-
-        $category->setChildren($children);
-
-        return $category;
+        return $childrenByParent[0] ?? [];
     }
 }

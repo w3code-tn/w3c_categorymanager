@@ -1,11 +1,10 @@
 <?php
 
-use TYPO3\CMS\Core\Imaging\IconProvider\BitmapIconProvider;
+use TYPO3\CMS\Core\Imaging\IconProvider\SvgIconProvider;
 
 return [
-    'category-manager' => [
-        'provider' => BitmapIconProvider::class,
-        'source' => 'EXT:w3c_categorymanager/Resources/Public/Icons/Extension.png',
-        'spinning' => false,
+    'module-w3c-categorymanager' => [
+        'provider' => SvgIconProvider::class,
+        'source' => 'EXT:w3c_categorymanager/Resources/Public/Icons/module-categorymanager.svg',
     ],
 ];

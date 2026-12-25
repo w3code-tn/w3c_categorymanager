@@ -67,51 +67,31 @@ class AjaxModuleController extends ActionController
     }
 
     /**
-     * @param ServerRequestInterface $request
-     * @return ResponseInterface
+     * Store the expanded state (0 or 1) of one or more categories, indexed by uid.
+     *
      * @throws \JsonException
      */
     public function toggleExpandAction(ServerRequestInterface $request): ResponseInterface
     {
-        $uid = (int)($request->getParsedBody()['uid'] ?? $request->getQueryParams()['uid'] ?? null);
-        $expanded = (int)($request->getParsedBody()['state'] ?? $request->getQueryParams()['state'] ?? null);
-
-        if ($uid > 0) {
-            $backendUser = BackendUserUtility::getBackendUser();
-            $expandedNodes = $backendUser->uc['w3c_categorymanager']['expandedNodes'] ?? [];
-
-            if ($expanded) {
-                if (!$expandedNodes || !in_array($uid, $expandedNodes)) {
-                    $expandedNodes[] = $uid;
-                }
-            } else {
-                if ($expandedNodes && in_array($uid, $expandedNodes)) {
-                    $key = array_search($uid, $expandedNodes);
-                    if ($key !== false) {
-                        unset($expandedNodes[$key]);
-                    }
-                }
-            }
-
-            $backendUser->uc['w3c_categorymanager']['expandedNodes'] = $expandedNodes;
-            $backendUser->writeUC();
-
-            $result = [
-                'success' => true,
-                'uid' => $uid,
-                'expanded' => $expanded,
-            ];
-        } else {
-            $result = [
-                'success' => false,
-            ];
+        $states = $request->getParsedBody()['states'] ?? null;
+        if (!is_array($states)) {
+            return $this->createResult(['Invalid parameters.']);
         }
 
-        $response = $this->responseFactory->createResponse()
-            ->withHeader('Content-Type', 'application/json; charset=utf-8');
-        $response->getBody()->write(json_encode($result, JSON_THROW_ON_ERROR));
+        $backendUser = BackendUserUtility::getBackendUser();
+        $expandedNodes = array_fill_keys($backendUser->uc['w3c_categorymanager']['expandedNodes'] ?? [], true);
+        foreach ($states as $uid => $expanded) {
+            if ($expanded) {
+                $expandedNodes[(int)$uid] = true;
+            } else {
+                unset($expandedNodes[(int)$uid]);
+            }
+        }
 
-        return $response;
+        $backendUser->uc['w3c_categorymanager']['expandedNodes'] = array_keys($expandedNodes);
+        $backendUser->writeUC();
+
+        return $this->createResult([]);
     }
 
     /**
@@ -149,11 +129,15 @@ class AjaxModuleController extends ActionController
             return $this->createResult(['Invalid parameters.']);
         }
 
-        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
-        $dataHandler->start([], ['sys_category' => [$cutUid => ['move' => $targetUid === 0 ? $pid : -$targetUid]]]);
-        $dataHandler->process_cmdmap();
+        // Without "parent" the category only changes its position
+        $parent = $request->getParsedBody()['parent'] ?? null;
+        if ($parent !== null && !$this->categoryService->isValidParent($cutUid, (int)$parent)) {
+            return $this->createResult([LocalizationUtility::translate('category.move.invalidParent')]);
+        }
 
-        return $this->createResult($dataHandler->errorLog, [
+        $errors = $this->categoryService->move($cutUid, $targetUid, $pid, $parent === null ? null : (int)$parent);
+
+        return $this->createResult($errors, [
             'uid' => $cutUid,
             'target' => $targetUid,
             'pid' => $pid,

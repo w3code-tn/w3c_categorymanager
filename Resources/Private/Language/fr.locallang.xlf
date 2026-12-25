@@ -18,12 +18,6 @@
             <trans-unit id="category.newChild" approved="yes">
                 <target state="translated">Nouvelle sous-catégorie</target>
             </trans-unit>
-            <trans-unit id="category.move" approved="yes">
-                <target state="translated">Déplacer la catégorie</target>
-            </trans-unit>
-            <trans-unit id="category.move.target" approved="yes">
-                <target state="translated">Déplacer la catégorie ici</target>
-            </trans-unit>
             <trans-unit id="category.translate_to" approved="yes">
                 <target state="translated">Traduire à</target>
             </trans-unit>
@@ -38,6 +32,9 @@
             </trans-unit>
             <trans-unit id="category.move.error" approved="yes">
                 <target state="translated">La catégorie n’a pas pu être déplacée</target>
+            </trans-unit>
+            <trans-unit id="category.toggle" approved="yes">
+                <target state="translated">Afficher / masquer la catégorie</target>
             </trans-unit>
             <trans-unit id="category.untranslated" approved="yes">
                 <target state="translated">non traduit</target>
@@ -62,6 +59,24 @@
             </trans-unit>
             <trans-unit id="category.translateParents.hiddenNotAllowed" approved="yes">
                 <target state="translated">Vous n’avez pas le droit de masquer des catégories : les parents ne peuvent pas être créés masqués.</target>
+            </trans-unit>
+            <trans-unit id="tree.expandAll" approved="yes">
+                <target state="translated">Tout déplier</target>
+            </trans-unit>
+            <trans-unit id="tree.collapseAll" approved="yes">
+                <target state="translated">Tout replier</target>
+            </trans-unit>
+            <trans-unit id="category.move.invalidParent" approved="yes">
+                <target state="translated">Une catégorie ne peut pas être déplacée à cet endroit.</target>
+            </trans-unit>
+            <trans-unit id="filter.untranslated.label" approved="yes">
+                <target state="translated">Filtrer selon la traduction</target>
+            </trans-unit>
+            <trans-unit id="filter.untranslated.all" approved="yes">
+                <target state="translated">Toutes les catégories</target>
+            </trans-unit>
+            <trans-unit id="filter.untranslated" approved="yes">
+                <target state="translated">Non traduites : %1$s</target>
             </trans-unit>
             <trans-unit id="language.switch" approved="yes">
                 <target state="translated">Changer de langue</target>

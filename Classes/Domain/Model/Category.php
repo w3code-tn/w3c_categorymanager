@@ -23,7 +23,7 @@ use TYPO3\CMS\Extbase\Persistence\Generic\LazyLoadingProxy;
  */
 class Category extends AbstractEntity
 {
-    #[Extbase\Validate(['validator' => 'NotEmpty'])]
+    #[Extbase\Validate(validator: 'NotEmpty')]
     protected string $title = '';
     protected string $description = '';
     protected bool $expanded = false;
@@ -36,6 +36,19 @@ class Category extends AbstractEntity
      * False when the category is only shown to keep the hierarchy of its translated children.
      */
     protected bool $translated = true;
+
+    /**
+     * Uid of the parent in the default language. Set for the whole tree at once, as resolving
+     * the "parent" relation triggers a query for each category.
+     */
+    protected int $parentUid = 0;
+
+    /**
+     * Ids of the languages the category is not translated to.
+     *
+     * @var int[]
+     */
+    protected array $untranslatedLanguages = [];
 
     /**
      * Titles of the untranslated parents (top-down), indexed by language id.
@@ -162,6 +175,38 @@ class Category extends AbstractEntity
     public function setTranslated(bool $translated): void
     {
         $this->translated = $translated;
+    }
+
+    /**
+     * @return int
+     */
+    public function getParentUid(): int
+    {
+        return $this->parentUid;
+    }
+
+    /**
+     * @param int $parentUid
+     */
+    public function setParentUid(int $parentUid): void
+    {
+        $this->parentUid = $parentUid;
+    }
+
+    /**
+     * @return int[]
+     */
+    public function getUntranslatedLanguages(): array
+    {
+        return $this->untranslatedLanguages;
+    }
+
+    /**
+     * @param int[] $untranslatedLanguages
+     */
+    public function setUntranslatedLanguages(array $untranslatedLanguages): void
+    {
+        $this->untranslatedLanguages = $untranslatedLanguages;
     }
 
     /**
