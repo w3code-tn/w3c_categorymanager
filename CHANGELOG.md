@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## [13.4.4] - Unreleased
+## [13.4.4] - 2026-12-25
 
 ### Security
 - **Permissions** Toggling the visibility of a category now checks the permissions of the backend user.
