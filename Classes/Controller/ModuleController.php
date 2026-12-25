@@ -27,6 +27,8 @@ use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Extbase\Persistence\Generic\QuerySettingsInterface;
 use W3code\W3cCategoryManager\Domain\Repository\CategoryRepository;
 use W3code\W3cCategoryManager\Service\CategoryService;
+use W3code\W3cCategoryManager\Service\PermissionService;
+use W3code\W3cCategoryManager\Utility\BackendUserUtility;
 use W3code\W3cCategoryManager\Utility\LocalizationUtility;
 use W3code\W3cCategoryManager\Utility\SortingUtility;
 use TYPO3\CMS\Backend\Template\Components\ComponentFactory;
@@ -49,7 +51,8 @@ class ModuleController extends ActionController
         protected readonly CategoryService $categoryService,
         private readonly IconFactory $iconFactory,
         protected readonly UriBuilder $backendUriBuilder,
-        private readonly ComponentFactory $componentFactory
+        private readonly ComponentFactory $componentFactory,
+        protected readonly PermissionService $permissionService
     ) {}
 
     /**
@@ -72,7 +75,7 @@ class ModuleController extends ActionController
             $this->pid = (int)($params['id'] ?? 0);
             if ($this->pid) {
                 $this->siteLanguages = GeneralUtility::makeInstance(SiteFinder::class)
-                    ->getSiteByPageId($this->pid)->getAllLanguages();
+                    ->getSiteByPageId($this->pid)->getAvailableLanguages(BackendUserUtility::getBackendUser());
             }
 
             $this->currentLanguage = (int)($params['sys_language_uid'] ?? 0);
@@ -110,6 +113,7 @@ class ModuleController extends ActionController
             'siteLanguages' => $this->siteLanguages,
             'returnUrl' => $this->returnUrl,
             'sorting' => $this->sorting['sortingBy'],
+            'permissions' => $this->permissionService->getPermissions($this->pid, $this->currentLanguage),
         ]);
 
         return $moduleTemplate->renderResponse('Module/Index');
@@ -125,18 +129,20 @@ class ModuleController extends ActionController
         $buttonBar = $moduleTemplate->getDocHeaderComponent()->getButtonBar();
 
         // New Category button
-        $newCategoryButton = $this->componentFactory->createLinkButton()
-            ->setTitle(LocalizationUtility::translate('category.new'))
-            ->setIcon($this->getIconByIdentifier('actions-document-new'))
-            ->setHref((string)$this->backendUriBuilder->buildUriFromRoute(
-                'record_edit',
-                [
-                    'edit' => ['sys_category' => [$this->pid => 'new']],
-                    'defVals' => ['sys_category' => ['pid' => $this->pid]],
-                    'returnUrl' => $this->returnUrl,
-                ]
-            ));
-        $buttonBar->addButton($newCategoryButton, ButtonBar::BUTTON_POSITION_RIGHT, 2);
+        if ($this->permissionService->getPermissions($this->pid, 0)['edit']) {
+            $newCategoryButton = $this->componentFactory->createLinkButton()
+                ->setTitle(LocalizationUtility::translate('category.new'))
+                ->setIcon($this->getIconByIdentifier('actions-document-new'))
+                ->setHref((string)$this->backendUriBuilder->buildUriFromRoute(
+                    'record_edit',
+                    [
+                        'edit' => ['sys_category' => [$this->pid => 'new']],
+                        'defVals' => ['sys_category' => ['pid' => $this->pid]],
+                        'returnUrl' => $this->returnUrl,
+                    ]
+                ));
+            $buttonBar->addButton($newCategoryButton, ButtonBar::BUTTON_POSITION_RIGHT, 2);
+        }
 
         // Language selector dropdown
         if ($this->pid !== 0 && count($this->siteLanguages) > 0) {

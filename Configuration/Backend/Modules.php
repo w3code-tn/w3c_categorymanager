@@ -7,6 +7,7 @@ return [
     'content_w3ccategorymanager' => [
         'parent' => 'content',
         'position' => ['after' => 'content_list'],
+        'access' => 'user',
         'workspaces' => 'live',
         'path' => '/module/content/w3ccategorymanager',
         'labels' => 'LLL:EXT:w3c_categorymanager/Resources/Private/Language/locallang_mod.xlf',

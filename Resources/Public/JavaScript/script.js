@@ -124,6 +124,8 @@ $(function () {
 
           $button.data('state', resolved.hidden).empty().append(newIconMarkup);
           Notification.success('Success', resolved.message, 1);
+        } else {
+          Notification.error('Error', resolved.message);
         }
       }, function (error) {
         Notification.error('Error', error.message, 1);
@@ -185,6 +187,7 @@ $(function () {
     let targetUid = $(this).data('target');
     let cutCategoryUid = $(this).data('category');
     let pid = $(this).data('page');
+    const moveErrorLabel = $wrapper.find('.category-tree').data('label-move-error');
 
     $.ajax({
       url: TYPO3.settings.ajaxUrls['w3c_categorymanager_move'],
@@ -195,9 +198,15 @@ $(function () {
         pid: pid,
       },
       success: function (response) {
+        if (!response.success) {
+          Notification.error(moveErrorLabel, response.message);
+          return;
+        }
         // Recharger / rerender l’arborescence
         window.location.reload();
-
+      },
+      error: function () {
+        Notification.error(moveErrorLabel);
       }
     });
 

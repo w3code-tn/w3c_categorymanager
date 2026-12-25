@@ -165,3 +165,8 @@
   font-size: 0.7em;
   font-style: normal;
 }
+
+.w3c_categorymanager .toggle-category:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
