@@ -33,6 +33,30 @@
             <trans-unit id="category.noneFound" approved="yes">
                 <target state="translated">Aucune catégorie trouvée</target>
             </trans-unit>
+            <trans-unit id="category.untranslated" approved="yes">
+                <target state="translated">non traduit</target>
+            </trans-unit>
+            <trans-unit id="category.translateParents.title" approved="yes">
+                <target state="translated">Parents non traduits</target>
+            </trans-unit>
+            <trans-unit id="category.translateParents.message" approved="yes">
+                <target state="translated">Ces catégories parentes n’ont pas de traduction « %1$s » : %2$s. Si vous les traduisez aussi, elles seront créées masquées, avec leur titre d’origine.</target>
+            </trans-unit>
+            <trans-unit id="category.translateParents.all" approved="yes">
+                <target state="translated">Traduire aussi les parents</target>
+            </trans-unit>
+            <trans-unit id="category.translateParents.single" approved="yes">
+                <target state="translated">Uniquement cette catégorie</target>
+            </trans-unit>
+            <trans-unit id="category.translateParents.cancel" approved="yes">
+                <target state="translated">Annuler</target>
+            </trans-unit>
+            <trans-unit id="category.translateParents.error" approved="yes">
+                <target state="translated">Les parents n’ont pas pu être traduits</target>
+            </trans-unit>
+            <trans-unit id="category.translateParents.hiddenNotAllowed" approved="yes">
+                <target state="translated">Vous n’avez pas le droit de masquer des catégories : les parents ne peuvent pas être créés masqués.</target>
+            </trans-unit>
             <trans-unit id="language.switch" approved="yes">
                 <target state="translated">Changer de langue</target>
             </trans-unit>

@@ -32,6 +32,18 @@ class Category extends AbstractEntity
     protected int $sysLanguageUid = 0;
     protected int $localizedUid = 0;
 
+    /**
+     * False when the category is only shown to keep the hierarchy of its translated children.
+     */
+    protected bool $translated = true;
+
+    /**
+     * Titles of the untranslated parents (top-down), indexed by language id.
+     *
+     * @var array<int, string>
+     */
+    protected array $missingParents = [];
+
     #[Extbase\ORM\Lazy]
     protected Category|LazyLoadingProxy|null $parent = null;
 
@@ -134,6 +146,38 @@ class Category extends AbstractEntity
     public function setLocalizedUid(int $localizedUid): void
     {
         $this->_localizedUid = $localizedUid;
+    }
+
+    /**
+     * @return bool
+     */
+    public function getTranslated(): bool
+    {
+        return $this->translated;
+    }
+
+    /**
+     * @param bool $translated
+     */
+    public function setTranslated(bool $translated): void
+    {
+        $this->translated = $translated;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function getMissingParents(): array
+    {
+        return $this->missingParents;
+    }
+
+    /**
+     * @param array<int, string> $missingParents
+     */
+    public function setMissingParents(array $missingParents): void
+    {
+        $this->missingParents = $missingParents;
     }
 
     /**

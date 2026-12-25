@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [Unreleased]
+
+### Added
+- **Untranslated parents** When translating a category whose parents are not translated, choose whether to translate the parents too (created hidden) or only the category.
+
+### Changed
+- **Translated tree** follows the hierarchy of the default language. Untranslated parents are shown greyed out, with a translate button, instead of moving their children to the root.
+
+### Fixed
+- **Expanded state** of the nodes is now restored in translated trees.
+
 ## [14.3.0] - 2026-07-27
 
 ### Added

@@ -6,7 +6,7 @@
     data-namespace-typo3-fluid="true">
 
     <f:section name="categoryTree">
-        <li data-uid="{f:if(condition: '{currentLanguage} == 0', then: '{category.uid}', else: '{category.localizedUid}')}" >
+        <li data-uid="{f:if(condition: '{currentLanguage} == 0', then: '{category.uid}', else: '{category.localizedUid}')}" class="{f:if(condition: category.translated, else: 'untranslated')}">
             <f:if condition="{category.children}">
                 <f:then>
                     <details data-expanded="{category.expanded}" data-uid="{f:if(condition: '{currentLanguage} == 0', then: '{category.uid}', else: '{category.localizedUid}')}" {f:if(condition: category.expanded, then: 'open')}>
@@ -30,40 +30,61 @@
     <f:section name="UlBlock">
         <f:variable name="categoryUid" value="{f:if(condition: '{currentLanguage} == 0', then: '{category.uid}', else: '{category.localizedUid}')}" />
 
-        <div class="line">
-            <button class="toggle-category" data-uid="{categoryUid}" data-state="{category.hidden}">
-                <!-- Icon injected via JavaScript -->
-            </button>
-            <span>{category.title}</span>
-            <span class="buttons">
-                <f:if condition="{currentLanguage} == 0 && {f:count(siteLanguages) > 0}">
-                     <f:for each="{siteLanguages}" as="language">
-                         <f:if condition="!{w3c:checkIfCategoryTranslated(category:category, language:language)}">
-                             <a href="{be:uri.newRecord(table:'sys_category', pid:category.pid, returnUrl:returnUrl,
-                             defaultValues:'{sys_category: {parent:category.parent.uid, l10n_parent:category.uid, sys_language_uid:language.languageId}}')}"
-                                title="{f:translate(key:'category.translate_to', extensionName:'w3c_categorymanager')} {language.title}" role="button" class="btn btn-sm btn-default">
-                                <core:icon identifier="{language.flagIdentifier}" size="small"/>
+        <f:if condition="{category.translated}">
+            <f:then>
+                <div class="line">
+                    <button class="toggle-category" data-uid="{categoryUid}" data-state="{category.hidden}">
+                        <!-- Icon injected via JavaScript -->
+                    </button>
+                    <span>{category.title}</span>
+                    <span class="buttons">
+                        <f:if condition="{currentLanguage} == 0 && {f:count(siteLanguages) > 0}">
+                             <f:for each="{siteLanguages}" as="language">
+                                 <f:if condition="!{w3c:checkIfCategoryTranslated(category:category, language:language)}">
+                                     <f:render section="TranslateButton" arguments="{category:category, language:language, returnUrl:returnUrl}" />
+                                 </f:if>
+                             </f:for>
+                        </f:if>
+                        <a href="{be:uri.editRecord(table:'sys_category', uid:categoryUid, returnUrl:returnUrl)}"
+                           title="{f:translate(key:'category.edit', extensionName:'w3c_categorymanager')}" role="button" class="btn btn-sm btn-default">
+                            <core:icon identifier="actions-document-open" size="small"/>
+                        </a>
+                        <f:if condition="{currentLanguage} == 0">
+                            <a href="{be:uri.newRecord(table:'sys_category', pid:category.pid, returnUrl:returnUrl, defaultValues:'{sys_category: {parent:category.uid}}')}"
+                               title="{f:translate(key:'category.newChild', extensionName:'w3c_categorymanager')}" role="button" class="btn btn-sm btn-default">
+                                <core:icon identifier="actions-document-new" size="small"/>
                             </a>
-                         </f:if>
-                     </f:for>
-                </f:if>
-                <a href="{be:uri.editRecord(table:'sys_category', uid:categoryUid, returnUrl:returnUrl)}"
-                   title="{f:translate(key:'category.edit', extensionName:'w3c_categorymanager')}" role="button" class="btn btn-sm btn-default">
-                    <core:icon identifier="actions-document-open" size="small"/>
-                </a>
-                <f:if condition="{currentLanguage} == 0">
-                    <a href="{be:uri.newRecord(table:'sys_category', pid:category.pid, returnUrl:returnUrl, defaultValues:'{sys_category: {parent:category.uid}}')}"
-                       title="{f:translate(key:'category.newChild', extensionName:'w3c_categorymanager')}" role="button" class="btn btn-sm btn-default">
-                        <core:icon identifier="actions-document-new" size="small"/>
-                    </a>
-                </f:if>
-                <f:if condition="{sorting} == 'sorting'">
-                    <a href="#" class="btn btn-sm btn-default move-category" data-uid="{categoryUid}" title="{f:translate(key:'category.move', extensionName:'w3c_categorymanager')}">
-                        <core:icon identifier="actions-file-move" size="small"/>
-                    </a>
-                </f:if>
-            </span>
-        </div>
+                        </f:if>
+                        <f:if condition="{sorting} == 'sorting'">
+                            <a href="#" class="btn btn-sm btn-default move-category" data-uid="{categoryUid}" title="{f:translate(key:'category.move', extensionName:'w3c_categorymanager')}">
+                                <core:icon identifier="actions-file-move" size="small"/>
+                            </a>
+                        </f:if>
+                    </span>
+                </div>
+            </f:then>
+            <f:else>
+                <div class="line line-untranslated">
+                    <span class="untranslated-title" data-label="{f:translate(key:'category.untranslated', extensionName:'w3c_categorymanager')}">{category.title}</span>
+                    <span class="buttons">
+                        <f:for each="{siteLanguages}" as="language">
+                            <f:if condition="{language.languageId} == {currentLanguage}">
+                                <f:render section="TranslateButton" arguments="{category:category, language:language, returnUrl:returnUrl}" />
+                            </f:if>
+                        </f:for>
+                    </span>
+                </div>
+            </f:else>
+        </f:if>
+    </f:section>
+
+    <f:section name="TranslateButton">
+        <a href="{be:uri.newRecord(table:'sys_category', pid:category.pid, returnUrl:returnUrl,
+           defaultValues:'{sys_category: {parent:category.parent.uid, l10n_parent:category.uid, sys_language_uid:language.languageId}}')}"
+           title="{f:translate(key:'category.translate_to', extensionName:'w3c_categorymanager')} {language.title}" role="button" class="btn btn-sm btn-default translate-category"
+           data-uid="{category.uid}" data-language="{language.languageId}" data-language-title="{language.title}" data-missing-parents="{category.missingParents.{language.languageId}}">
+            <core:icon identifier="{language.flagIdentifier}" size="small"/>
+        </a>
     </f:section>
 
 </html>
