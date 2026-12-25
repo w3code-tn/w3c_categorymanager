@@ -8,15 +8,27 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 - **Untranslated parents** When translating a category whose parents are not translated, choose whether to translate the parents too (created hidden) or only the category.
+- **PHP 8.4** is supported.
+- **Expand all / Collapse all** buttons above the tree.
+- **Drag and drop** Drop a category before, after or into another one, also to change its parent. Its translations follow. In translated trees, categories can be sorted among their siblings.
+- **Untranslated filter** Show only the categories not translated to a language, with their number.
+- **Automated tests** Functional tests for the tree, moving, translating and user permissions (`composer test`), run by GitHub Actions together with the coding standards on every pull request.
 
 ### Changed
 - **Translated tree** follows the hierarchy of the default language. Untranslated parents are shown greyed out, with a translate button, instead of moving their children to the root.
 - **Module access (action required)** The module was open to every backend user. It now has to be granted to non-admin users in the module list of their backend group.
 - **Tree layout** uses the full width of the module. Titles only wrap when needed and buttons stay aligned at any depth.
+- **Filter** ignores accents and also shows the subcategories of matching categories. A message is shown when nothing matches.
+- **Performance** The tree is loaded with a constant number of database queries (about 20 instead of 318 for 300 categories, or 555 for their translations).
+- **Icons** match the ones TYPO3 14 uses for the same actions, and the module has its own icon. The buttons of the module header show the current language and sorting. The README screenshots are updated.
+- **Extension metadata** `ext_emconf.php`, deprecated in TYPO3 14, is removed. The version and all required TYPO3 extensions are declared in `composer.json`.
 - **Buttons** the user has no permission for are not shown anymore, and the visibility toggle is disabled.
 
+### Removed
+- **Move button** and its target arrows, replaced by drag and drop.
+
 ### Fixed
-- **Expanded state** of the nodes is now restored in translated trees.
+- **Expanded state** of the nodes is now restored in translated trees, and no longer lost when several nodes are toggled quickly. Filtering categories does not change it anymore.
 - **Permissions** Toggling the visibility bypassed all permission checks. It now uses the DataHandler, which also records the change in the history.
 - **Move errors** A refused move is now reported instead of being silently ignored.
 - **ViewHelper namespace** `ext_locaconf.php` was never loaded because of its name. It is now `ext_localconf.php` and registers the `w3c` namespace.

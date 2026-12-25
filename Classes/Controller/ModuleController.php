@@ -131,7 +131,8 @@ class ModuleController extends ActionController
         if ($this->permissionService->getPermissions($this->pid, 0)['edit']) {
             $newCategoryButton = $this->componentFactory->createLinkButton()
                 ->setTitle(LocalizationUtility::translate('category.new'))
-                ->setIcon($this->getIconByIdentifier('actions-document-new'))
+                ->setIcon($this->getIconByIdentifier('actions-plus'))
+                ->setShowLabelText(true)
                 ->setHref((string)$this->backendUriBuilder->buildUriFromRoute(
                     'record_edit',
                     [
@@ -146,13 +147,16 @@ class ModuleController extends ActionController
         // Language selector dropdown
         if ($this->pid !== 0 && count($this->siteLanguages) > 0) {
             // 2. CORRECTION : Remplacement par l'API moderne ComponentFactory pour harmoniser les DropDowns
+            $currentSiteLanguage = $this->siteLanguages[$this->currentLanguage] ?? null;
             $languagesDropDownButton = $this->componentFactory->createDropDownButton()
-                ->setLabel(LocalizationUtility::translate('language.switch'))
+                ->setLabel($currentSiteLanguage?->getNavigationTitle() ?? LocalizationUtility::translate('language.switch'))
+                ->setShowLabelText(true)
                 ->setTitle(LocalizationUtility::translate('language.switch'))
-                ->setIcon($this->getIconByIdentifier('module-lang'));
+                ->setIcon($this->getIconByIdentifier($currentSiteLanguage?->getFlagIdentifier() ?? 'flags-multiple'));
             foreach ($this->siteLanguages as $lang) {
                 $item = $this->componentFactory->createDropDownItem()
                     ->setLabel($lang->getNavigationTitle())
+                    ->setIcon($this->getIconByIdentifier($lang->getFlagIdentifier()))
                     ->setHref((string)$this->backendUriBuilder->buildUriFromRoute(
                         'content_w3ccategorymanager',
                         [
@@ -170,9 +174,10 @@ class ModuleController extends ActionController
         // Sorting options dropdown
         // 3. CORRECTION : Remplacement par l'API moderne ComponentFactory
         $sortingDropDownButton = $this->componentFactory->createDropDownButton()
-            ->setLabel(LocalizationUtility::translate('sorting.dropdownLabel'))
+            ->setLabel(LocalizationUtility::translate('sorting.' . $this->sorting['sortingBy']))
+            ->setShowLabelText(true)
             ->setTitle(LocalizationUtility::translate('sorting.dropdownLabel'))
-            ->setIcon($this->getIconByIdentifier('actions-sort-amount'));
+            ->setIcon($this->getIconByIdentifier($this->getSortingIcon($this->sorting['sortingBy'])));
 
         foreach ($this->sorting['options'] as $sortingOption) {
             $item = $this->makeDropdownButton($sortingOption, 'ASC');
@@ -192,6 +197,7 @@ class ModuleController extends ActionController
                 LocalizationUtility::translate('sorting.' . $label)
                 . ' ' . LocalizationUtility::translate('sorting.direction.' . strtolower($option))
             )
+            ->setIcon($this->getIconByIdentifier($this->getSortingIcon($label)))
             ->setHref((string)$this->backendUriBuilder->buildUriFromRoute(
                 'content_w3ccategorymanager',
                 [
@@ -202,6 +208,11 @@ class ModuleController extends ActionController
             ));
         /** @var DropDownItemInterface $dropDown */
         return $dropDown;
+    }
+
+    private function getSortingIcon(string $sortingBy): string
+    {
+        return $sortingBy === 'title' ? 'actions-sort-alpha-down' : 'actions-sort-amount-down';
     }
 
     private function setReturnUrl(): void

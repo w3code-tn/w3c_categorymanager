@@ -47,11 +47,8 @@ class CheckIfCategoryTranslatedViewHelper extends AbstractViewHelper
         }
 
         $categoryRepository = GeneralUtility::makeInstance(CategoryRepository::class);
-        $count = $categoryRepository->findBy([
-            'l10n_parent' => $category->getUid(),
-            'sys_language_uid' => $language->getLanguageId(),
-        ])->count();
+        $translated = $categoryRepository->findTranslatedUidsByLanguage();
 
-        return $count > 0;
+        return isset($translated[$language->getLanguageId()][$category->getUid()]);
     }
 }

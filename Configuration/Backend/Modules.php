@@ -12,7 +12,7 @@ return [
         'path' => '/module/content/w3ccategorymanager',
         'labels' => 'LLL:EXT:w3c_categorymanager/Resources/Private/Language/locallang_mod.xlf',
         'extensionName' => 'W3cCategoryManager',
-        'iconIdentifier' => 'mimetypes-x-sys_category',
+        'iconIdentifier' => 'module-w3c-categorymanager',
         'controllerActions' => [
             ModuleController::class => [
                 'index',

@@ -1,6 +1,7 @@
 <html
     xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
     xmlns:be="http://typo3.org/ns/TYPO3/CMS/Backend/ViewHelpers"
+    xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
     data-namespace-typo3-fluid="true">
 
     <f:layout name="Module" />
@@ -13,14 +14,36 @@
                     <h1>
                         <f:translate key="module.title" extensionName="w3c_categorymanager" />
                     </h1>
-                    <f:form.textfield id="w3c_categorymanager_filter" value="{filter}" autocomplete="off" placeholder="{f:translate(key: 'filter.placeholder', extensionName: 'w3c_categorymanager')}" />
+                    <div class="category-tools">
+                        <f:if condition="{categories}">
+                            <div class="btn-group category-expand">
+                                <button type="button" class="btn btn-sm btn-default" data-expand-all="1">
+                                    <core:icon identifier="actions-chevron-expand" size="small" /> <f:translate key="tree.expandAll" extensionName="w3c_categorymanager" />
+                                </button>
+                                <button type="button" class="btn btn-sm btn-default" data-expand-all="0">
+                                    <core:icon identifier="actions-chevron-contract" size="small" /> <f:translate key="tree.collapseAll" extensionName="w3c_categorymanager" />
+                                </button>
+                            </div>
+                        </f:if>
+                        <f:if condition="{categories} && {currentLanguage} == 0 && {f:count(subject: siteLanguages)} > 1">
+                            <select id="w3c_categorymanager_untranslated" class="form-select form-select-sm" aria-label="{f:translate(key: 'filter.untranslated.label', extensionName: 'w3c_categorymanager')}">
+                                <option value=""><f:translate key="filter.untranslated.all" extensionName="w3c_categorymanager" /></option>
+                                <f:for each="{siteLanguages}" as="language">
+                                    <f:if condition="{language.languageId} > 0">
+                                        <option value="{language.languageId}"><f:translate key="filter.untranslated" extensionName="w3c_categorymanager" arguments="{0: language.title}" /></option>
+                                    </f:if>
+                                </f:for>
+                            </select>
+                        </f:if>
+                        <f:form.textfield id="w3c_categorymanager_filter" value="{filter}" autocomplete="off" placeholder="{f:translate(key: 'filter.placeholder', extensionName: 'w3c_categorymanager')}" />
+                    </div>
                 </header>
                 
 
                 <f:if condition="{categories}">
                     <f:then>
-                        <f:form.hidden id="w3c_categorymanager_move_message" value="{f:translate(key: 'category.move.target', extensionName: 'w3c_categorymanager')}" />
-                        <ul class="category-tree"
+                        <p id="w3c_categorymanager_no_match" role="status" hidden><f:translate key="category.noneFound" extensionName="w3c_categorymanager" /></p>
+                        <ul class="category-tree" data-language="{currentLanguage}"
                             data-label-move-error="{f:translate(key: 'category.move.error', extensionName: 'w3c_categorymanager')}"
                             data-label-title="{f:translate(key: 'category.translateParents.title', extensionName: 'w3c_categorymanager')}"
                             data-label-message="{f:translate(key: 'category.translateParents.message', extensionName: 'w3c_categorymanager')}"

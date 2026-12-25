@@ -1,0 +1,29 @@
+"pages"
+,"uid","pid","title","doktype","is_siteroot","slug","perms_userid","perms_groupid","perms_user","perms_group"
+,1,0,"Root",1,1,"/",1,1,31,27
+,2,1,"Categories",254,0,"/categories",1,1,31,27
+,3,1,"Other folder",254,0,"/other",1,1,31,27
+"be_groups"
+,"uid","pid","title","db_mountpoints","tables_select","tables_modify","non_exclude_fields","groupMods"
+,1,0,"Editors","1","pages,sys_category","sys_category","sys_category:hidden,sys_category:sys_language_uid,sys_category:l10n_parent","content_w3ccategorymanager"
+"be_users"
+,"uid","pid","username","password","admin","usergroup","options"
+,1,0,"admin","x",1,"",0
+,2,0,"editor","x",0,"1",3
+"sys_category"
+,"uid","pid","title","parent","sorting","sys_language_uid","l10n_parent","hidden","deleted"
+,1,2,"Fruits",0,100,0,0,0,0
+,2,2,"Pommes",1,200,0,0,0,0
+,3,2,"Agrumes",1,300,0,0,0,0
+,4,2,"Citrons",3,400,0,0,0,0
+,5,2,"Bananes",1,500,0,0,0,0
+,6,2,"Légumes",0,600,0,0,0,0
+,7,2,"Épices",0,700,0,0,0,0
+,8,2,"Supprimée",0,800,0,0,0,1
+,9,2,"Orpheline",8,900,0,0,0,0
+,10,3,"Autre dossier",0,100,0,0,0,0
+,11,2,"Fruit",0,110,1,1,0,0
+,12,2,"Apples",11,120,1,2,0,0
+,14,2,"Lemons",3,130,1,4,0,0
+,15,2,"Bananas",11,140,1,5,0,0
+,16,2,"Vegetables",0,150,1,6,0,0
