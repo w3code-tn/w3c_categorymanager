@@ -32,6 +32,9 @@ composer require w3code/w3c-categorymanager
 - vous pouvez filtrer en utilisant le champ filtrer
 - en cliquant sur le bouton déplacer (il n'apparait que quand on trie avec le sorting ascendant) vou spouvez déplacer une catégorie pour changer son sorting.
 
+### Auteur
+Développé par [W3code](https://www.w3code.tn/), agence TYPO3 à Tunis et à Québec.
+
 ---
 
 ## 🇬🇧 Category Manager
@@ -70,3 +73,6 @@ composer require w3code/w3c-categorymanager
 - Improved UI/UX (drag & drop for categories).  
 - Filters and search in the tree view.  
 - Extended support for roles and permissions.  
+
+### Author
+Developed by [W3code](https://www.w3code.tn/en/), a TYPO3 agency in Tunis and Quebec City.
