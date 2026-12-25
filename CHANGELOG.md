@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [13.4.4] - Unreleased
+
+### Security
+- **Permissions** Toggling the visibility of a category now checks the permissions of the backend user.
+- **AJAX routes** are only available to users with access to the module, and only by POST.
+
 ## [13.4.3] - 2025-09-01
 
 ### Added

@@ -31,6 +31,9 @@
             <trans-unit id="category.success">
                 <source>Category visibility updated successfully.</source>
             </trans-unit>
+            <trans-unit id="category.hide.notAllowed">
+                <source>You are not allowed to change the visibility of this category.</source>
+            </trans-unit>
             <trans-unit id="category.noneFound">
                 <source>No categories found</source>
             </trans-unit>

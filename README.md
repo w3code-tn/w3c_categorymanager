@@ -24,6 +24,9 @@ Installer via Composer :
 composer require w3code/w3c-categorymanager
 ```
 
+### Droits des utilisateurs
+Pour activer / désactiver une catégorie, un utilisateur non administrateur doit pouvoir modifier la table `sys_category`, son champ « masqué » (`hidden`) et le contenu de la page qui contient les catégories.
+
 ### Utilisation
 - Accéder au module **Category Manager** dans le backend TYPO3.  
 - Naviguer dans l’arborescence.  
@@ -60,6 +63,9 @@ Install via Composer:
 ```bash
 composer require w3code/w3c-categorymanager
 ```
+
+### User permissions
+To toggle a category, non-admin users need the right to modify the `sys_category` table, its `hidden` field and the content of the page holding the categories.
 
 ### Usage
 - Open the **Category Manager** module in the TYPO3 backend.  

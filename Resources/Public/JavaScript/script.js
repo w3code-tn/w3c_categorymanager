@@ -65,6 +65,8 @@ $(function () {
 
           $button.data('state', resolved.hidden).empty().append(newIconMarkup);
           Notification.success('Success', resolved.message, 1);
+        } else {
+          Notification.error('Error', resolved.message);
         }
       }, function (error) {
         Notification.error('Error', error.message, 1);

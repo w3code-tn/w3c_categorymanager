@@ -30,6 +30,9 @@
             <trans-unit id="category.success" approved="yes">
                 <target state="translated">La visibilité de la catégorie a été mise à jour avec succès.</target>
             </trans-unit>
+            <trans-unit id="category.hide.notAllowed" approved="yes">
+                <target state="translated">Vous n'avez pas le droit de modifier la visibilité de cette catégorie.</target>
+            </trans-unit>
             <trans-unit id="category.noneFound" approved="yes">
                 <target state="translated">Aucune catégorie trouvée</target>
             </trans-unit>
